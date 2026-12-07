@@ -1,0 +1,41 @@
+{
+  "name": "@hasdata/tiktok-shop-mcp",
+  "mcpName": "com.hasdata/tiktok-shop",
+  "version": "1.0.0",
+  "description": "MCP server for TikTok Shop through HasData's hosted API: US product search, product details with price and stock per SKU, category listings and seller storefronts. No TikTok seller account. 1,000 free credits every month.",
+  "type": "module",
+  "bin": {
+    "hasdata-tiktok-shop-mcp": "index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mcp-remote": "^0.1.43"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HasData/tiktok-shop-mcp.git"
+  },
+  "homepage": "https://hasdata.com/apis/tiktok-shop-api",
+  "keywords": [
+    "mcp",
+    "tiktok-shop",
+    "tiktok-shop-mcp",
+    "tiktok",
+    "ecommerce",
+    "product-data",
+    "model-context-protocol",
+    "hasdata",
+    "scraper"
+  ]
+}

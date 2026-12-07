@@ -1,0 +1,38 @@
+---
+description: How to pull TikTok Shop search, product, category and store data through the HasData MCP server
+alwaysApply: false
+---
+
+# TikTok Shop through HasData
+
+Four tools, all for TikTok Shop in the United States. `hasdata_tiktok_shop_search_searchTikTokShop` takes a query in `q`. The other three take an identifier or a URL: `productId` for a product, `categoryId` for a category, `sellerId` for a store, each with `url` as the alternative.
+
+## Ids are strings, and one of two fields is required
+
+Product and seller ids are 19-digit numbers and category ids are shorter. Pass all three as strings exactly as they appear, because a 19-digit id loses its last digits as a JavaScript number. The schema marks neither the id nor `url` as required, and the API rejects a call that sends neither with a 422 naming both fields. A `nextPageToken` does not replace the id. Send it together with the same `categoryId`, `sellerId` or `url`.
+
+## Follow the ids in the response
+
+Every listing product carries its own `id` and a `seller.id`. A product response carries the `shop.id` and the id of every level in `categories`. A category response carries ids for its `breadcrumbs` and `subcategories`. Take the next call's argument from those fields. The `hasdataLink` next to each id is the REST URL of the same call, which shows the tool and the parameter it maps to.
+
+## Reading the payload
+
+A product id that TikTok Shop does not sell in the US, and a category id that does not exist, come back as successful results with an `error` string and without the `product` or `category` key. Branch on whether the key is present. Both are billed as normal calls. A seller id that matches no store fails the call with `isError` and is not billed, so take seller ids from `shop.id` or `seller.id`.
+
+Prices come twice, `price` as displayed and `extractedPrice` as a number. A product with several variants shows a range in `price` and puts the high end in `extractedMaxPrice`. Price and stock per variant live in `product.skus`, so answer variant questions from there and match variants across calls by SKU `id`.
+
+`rating`, `badges`, `freeShipping` and the discount fields are present only on the listing products that have them. Treat them as optional and say a value is missing instead of printing zero.
+
+The product tool returns only the first reviews on the page. Use `reviewsCount` for the total and `ratingBreakdown` for the count at each star.
+
+## Listings are not rankings
+
+The first page of a category changes from call to call, and a store sorted by price can come back out of order. Key on product `id` when merging pages, and sort on `extractedPrice` or `soldCount` yourself when the order matters. TikTok applies search filters loosely, so enforce a price ceiling or a rating floor on the returned values.
+
+## Paging
+
+Each page is one call and 10 credits. Pass `pagination.nextPageToken` back as `nextPageToken` with the other arguments unchanged, and stop when the response carries no `pagination` or returns the token you just sent. `store.productsCount` is TikTok's own total and the pages can hold fewer products, so report the number you received.
+
+## Resources
+
+The server serves resources that spell out the accepted values of every parameter with a fixed list: `sort` for search at `hasdata://tiktok_shop_search/sort`, `rating` at `hasdata://tiktok_shop/rating`, and `sort` for a store at `hasdata://tiktok_shop_store/sort`. Reading one spends no credits and saves a rejected call. Listing them needs no API key either, so a client can read them before the user has connected an account.

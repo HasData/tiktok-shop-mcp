@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hasdata-tiktok-shop-mcp",
+  "version": "1.0.0",
+  "description": "TikTok Shop MCP server for Cursor. Product search, product details with price and stock per SKU, category listings and seller storefronts on TikTok Shop US, as structured JSON. Remote MCP server hosted by HasData, connects over streamable HTTP with your HasData API key.",
+  "author": {
+    "name": "HasData",
+    "url": "https://hasdata.com"
+  },
+  "homepage": "https://hasdata.com/apis/tiktok-shop-api",
+  "repository": "https://github.com/HasData/tiktok-shop-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "tiktok-shop",
+    "tiktok-shop-mcp",
+    "tiktok",
+    "ecommerce",
+    "product-data",
+    "model-context-protocol",
+    "hasdata",
+    "scraper"
+  ]
+}
