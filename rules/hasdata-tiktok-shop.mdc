@@ -27,7 +27,7 @@ The product tool returns only the first reviews on the page. Use `reviewsCount` 
 
 ## Listings are not rankings
 
-The first page of a category changes from call to call, and a store sorted by price can come back out of order. Key on product `id` when merging pages, and sort on `extractedPrice` or `soldCount` yourself when the order matters. TikTok applies search filters loosely, so enforce a price ceiling or a rating floor on the returned values.
+The first page of a category changes from call to call, and the store tool has no sort parameter. Key on product `id` when merging pages, and sort on `extractedPrice` or `soldCount` yourself when the order matters. TikTok applies search filters loosely, so enforce a price ceiling or a rating floor on the returned values.
 
 ## Paging
 
@@ -35,4 +35,4 @@ Each page is one call and 10 credits. Pass `pagination.nextPageToken` back as `n
 
 ## Resources
 
-The server serves resources that spell out the accepted values of every parameter with a fixed list: `sort` for search at `hasdata://tiktok_shop_search/sort`, `rating` at `hasdata://tiktok_shop/rating`, and `sort` for a store at `hasdata://tiktok_shop_store/sort`. Reading one spends no credits and saves a rejected call. Listing them needs no API key either, so a client can read them before the user has connected an account.
+The server serves resources that spell out the accepted values of every parameter with a fixed list: `sort` for search at `hasdata://tiktok_shop/sort` and `rating` at `hasdata://tiktok_shop/rating`. Reading one spends no credits and saves a rejected call. Listing them needs no API key either, so a client can read them before the user has connected an account.

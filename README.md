@@ -239,7 +239,7 @@ Paging costs a call each time. A category crawl that reads five pages is five ca
 | `hasdata_tiktok_shop_search_searchTikTokShop` | Products for a keyword, with sort, deals, category, price and rating filters, the filter options TikTok offers for the query, and a `nextPageToken`. 10 credits a call |
 | `hasdata_tiktok_shop_product_getTikTokShopProduct` | One product by id or URL, with price, rating breakdown, sold count, category path, shipping, every SKU with its price and stock, the shop and the first reviews. 10 credits a call |
 | `hasdata_tiktok_shop_category_getTikTokShopCategory` | A category by id or URL, with its breadcrumbs, subcategories, a page of products, a set of reviews and a `nextPageToken`. 10 credits a call |
-| `hasdata_tiktok_shop_store_getTikTokShopStore` | A seller's storefront by seller id or URL, with the store totals, the sort options, a page of products and a `nextPageToken`. 10 credits a call |
+| `hasdata_tiktok_shop_store_getTikTokShopStore` | A seller's storefront by seller id or URL, with the store totals, a page of products and a `nextPageToken`. 10 credits a call |
 
 Four tools, all read-only. Samples below are trimmed from real calls, and the numbers in them move as TikTok Shop updates. Read them as shapes. Each tool name links to its endpoint reference.
 
@@ -421,61 +421,56 @@ A seller's storefront by seller id or by URL.
 | :--- | :--- | :--- | :--- |
 | `sellerId` | string | yes, or `url` | The number at the end of a store URL. Keep it a string, for the 19-digit reason given under the product tool |
 | `url` | string | yes, or `sellerId` | The store URL on `shop.tiktok.com/us/store/`, in place of `sellerId` |
-| `sort` | string | | Product order in the store, one of `best_sellers`, `new_releases`, `price_low_to_high` or `price_high_to_low`. Without it the store comes back with best sellers selected |
 | `nextPageToken` | string | | The `pagination.nextPageToken` from the previous response, sent together with the same `sellerId` or `url`. Omit it for the first page |
 
-`store` carries `name`, `url`, `logoUrl`, `description`, `rating` and the `followersCount`, `soldCount`, `productsCount`, `reviewsCount` and `videosCount` totals as integers. `sortOptions` lists the four orders, marks the active one with `selected` and gives each a `hasdataLink`. `products` is a page of listings in the shape the category tool returns. `pagination` is present while there is another page and absent on the last one, and later pages return only `products` and `pagination`.
+`store` carries `name`, `url`, `logoUrl`, `description`, `rating` and the `followersCount`, `soldCount`, `productsCount`, `reviewsCount` and `videosCount` totals as integers. `products` is a page of listings in the shape the category tool returns. `pagination` is present while there is another page and absent on the last one, and later pages return only `products` and `pagination`.
 
 > Chain on `id`. The store response reports `store.url` on `www.tiktok.com/shop/store/`, a form the `url` parameter rejects with a 422. The `shop.url` of a product response is on `shop.tiktok.com/us/store/` and is accepted.
 
-> `productsCount` is the total TikTok reports and the pages can hold fewer. A store reporting 22 products paged out at 14. A price sort follows TikTok's own order and does not always match `extractedPrice`. One `price_low_to_high` page opened with 45.5, 34 and 44.2 dollars, and another store's page put three listings at 115.49 ahead of listings at 3.99. Count what you receive, and sort on `extractedPrice` yourself when the order matters.
+> `productsCount` is the total TikTok reports and the pages can hold fewer. A store reporting 22 products paged out at 14. The tool has no sort parameter, and the products come in TikTok's default order. Count what you receive, and sort on `extractedPrice` or `soldCount` yourself when the order matters.
 
 ```json
 {
   "store": {
-    "id": "7494222678839887470",
-    "name": "Nami Matcha",
-    "rating": 4.8,
-    "followersCount": 70604,
-    "soldCount": 31175,
-    "productsCount": 22,
-    "reviewsCount": 1250,
-    "videosCount": 1891
+    "id": "7495813692017838210",
+    "name": "Matcha Sunday",
+    "rating": 4.6,
+    "followersCount": 16769,
+    "soldCount": 31836,
+    "productsCount": 23,
+    "reviewsCount": 1498,
+    "videosCount": 810
   },
-  "sortOptions": [
-    { "name": "Best sellers", "selected": true, "hasdataLink": "https://api.hasdata.com/scrape/tiktok-shop/store?sellerId=7494222678839887470" },
-    { "name": "New releases", "hasdataLink": "https://api.hasdata.com/scrape/tiktok-shop/store?sellerId=7494222678839887470&sort=new_releases" }
-  ],
   "products": [
     {
-      "id": "1732148099890254446",
-      "title": "Yame First Harvest Matcha (100g)",
-      "price": "$148.20",
-      "extractedPrice": 148.2,
+      "id": "1729581138447143042",
+      "title": "Matcha Sunday Ceremonial Grade Matcha Powder (50g/1.75oz) - Traditional Green Tea, Smooth, Vibrant, Savory, Stone Grind",
+      "price": "$39.92",
+      "extractedPrice": 39.92,
       "currency": "USD",
-      "rating": 4.8,
-      "reviewsCount": 456,
-      "soldCount": 13016,
-      "badges": ["Flash sale", "Holiday Haul"],
+      "rating": 4.6,
+      "reviewsCount": 1312,
+      "soldCount": 19868,
+      "badges": [
+        "Holiday Haul"
+      ],
       "freeShipping": true,
-      "hasdataLink": "https://api.hasdata.com/scrape/tiktok-shop/product?productId=1732148099890254446"
+      "hasdataLink": "https://api.hasdata.com/scrape/tiktok-shop/product?productId=1729581138447143042"
     }
-  ],
-  "pagination": { "nextPageToken": "MjBfV3prd0xERXdOakkxTURBd01Dd3hOemsxTnpJ…" }
+  ]
 }
 ```
 
 ## Resources
 
-The server exposes 3 resources, one per parameter whose accepted values are a fixed list. Reading one returns the accepted values up front and costs no credits. The server defines no prompts.
+The server exposes 2 resources, one per parameter whose accepted values are a fixed list. Reading one returns the accepted values up front and costs no credits. The server defines no prompts.
 
 | Resource | Parameter | Values | What it selects |
 | --- | --- | ---: | --- |
-| `hasdata://tiktok_shop_search/sort` | `sort` of the search tool | 3 | Result order, one of `relevance`, `best_sellers` or `newest` |
+| `hasdata://tiktok_shop/sort` | `sort` of the search tool | 3 | Result order, one of `relevance`, `best_sellers` or `newest` |
 | `hasdata://tiktok_shop/rating` | `rating` of the search tool | 1 | Only products rated 4 stars and up. The value is `4` |
-| `hasdata://tiktok_shop_store/sort` | `sort` of the store tool | 4 | Product order in the store, one of `best_sellers`, `new_releases`, `price_low_to_high` or `price_high_to_low` |
 
-All three are served without an API key, so a client can read them before a user has signed up.
+Both are served without an API key, so a client can read them before a user has signed up.
 
 ## Errors and failure paths
 
